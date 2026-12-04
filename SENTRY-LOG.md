@@ -1,0 +1,1 @@
+- 2026-12-04 06:37 Step 1 done: Scaffolded LogRunner: npm init with type=module, typescript + vitest + @types/node installed, tsconfig.json (strict, ES2022, bundler resolution, src rootDir), vitest.config.ts, src/engine + src/ui layout with placeholder index.ts files, smoke test passing (vitest run green), tsc --noEmit clean. package.json scripts: build/test/test:watch.
