@@ -39,4 +39,4 @@ Core engine (log parser, door/reroute rules, path state machine) is a framework-
 - [x] 10. Fix README port (4173) and document /api/feed body shape ({"raw": "..."}) in README and frontend docs
 - [x] 11. Add friendly error handling for missing log/rules files and EADDRINUSE in server and CLIs
 - [x] 12. Make --nodes handling consistent between dry-run and audit CLIs (or document the difference)
-- [ ] 13. Exercise the frontend JS (SSE rendering, timeline scrubber) in a smoke test
+- [x] 13. Exercise the frontend JS (SSE rendering, timeline scrubber) in a smoke test
