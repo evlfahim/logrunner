@@ -34,15 +34,15 @@ export interface AuditSummary {
 
 /** Build audit entries from a list of parsed lines (event + matches + lineNumber). */
 export function buildAudit(lines: { event: LogEvent; matches: RuleMatch[]; lineNumber: number }[], nodes: string[], doors: { id: string; nodeId: string }[]): AuditEntry[] {
-  const machine = new PathMachine(nodes, doors);
+  const machine = nodes.length ? new PathMachine(nodes, doors) : null;
   const entries: AuditEntry[] = [];
   const seenDoors = new Set<string>();
   const seenCheckpoints = new Set<string>();
 
   for (const line of lines) {
-    const before = machine.state;
-    machine.applyMatches(line.matches, line.event.timestamp);
-    const after = machine.state;
+    const before = machine?.state;
+    machine?.applyMatches(line.matches, line.event.timestamp);
+    const after = machine?.state;
 
     for (const m of line.matches) {
       if (m.kind === 'door') {
@@ -53,13 +53,13 @@ export function buildAudit(lines: { event: LogEvent; matches: RuleMatch[]; lineN
         }
       } else if (m.kind === 'checkpoint') {
         const id = m.target ?? m.ruleId;
-        if (!seenCheckpoints.has(id) && after.checkpoints.some(c => c.id === id)) {
+        if (!seenCheckpoints.has(id) && (after?.checkpoints ?? []).some(c => c.id === id)) {
           seenCheckpoints.add(id);
-          const cp = after.checkpoints.find(c => c.id === id)!;
+          const cp = (after?.checkpoints ?? []).find(c => c.id === id)!;
           entries.push({ type: 'checkpoint', at: line.event.timestamp, lineNumber: line.lineNumber, message: line.event.message, ruleId: m.ruleId, matchedText: m.matchedText, checkpointId: id, nodeId: cp.nodeId });
         }
       } else if (m.kind === 'reroute') {
-        const newReroutes = after.reroutes.slice(before.reroutes.length);
+        const newReroutes = (after?.reroutes ?? []).slice((before?.reroutes ?? []).length);
         for (const r of newReroutes) {
           entries.push({ type: 'reroute', at: line.event.timestamp, lineNumber: line.lineNumber, message: line.event.message, ruleId: m.ruleId, matchedText: m.matchedText, fromNode: r.fromNode, toNode: r.toNode });
         }
@@ -69,7 +69,7 @@ export function buildAudit(lines: { event: LogEvent; matches: RuleMatch[]; lineN
   return entries;
 }
 
-export function summarize(entries: AuditEntry[], totalLines: number, matchedLines: number, state: PathState): AuditSummary {
+export function summarize(entries: AuditEntry[], totalLines: number, matchedLines: number, state: PathState | null): AuditSummary {
   return {
     totalEntries: entries.length,
     doorsRevealed: entries.filter(e => e.type === 'door_revealed').length,
@@ -77,8 +77,8 @@ export function summarize(entries: AuditEntry[], totalLines: number, matchedLine
     checkpoints: entries.filter(e => e.type === 'checkpoint').length,
     matchedLines,
     totalLines,
-    currentNode: state.currentNode,
-    finished: state.finished,
+    currentNode: state?.currentNode ?? null,
+    finished: state?.finished ?? false,
   };
 }
 
@@ -113,10 +113,11 @@ export async function readAuditFile(filePath: string): Promise<AuditEntry[]> {
 }
 
 /** Replay a raw JSONL log file and produce audit entries + summary. */
-export async function auditFile(filePath: string, opts: { rules: Rule[]; nodes: string[]; doors?: { id: string; nodeId: string; label?: string }[] }) {
+export async function auditFile(filePath: string, opts: { rules: Rule[]; nodes?: string[]; doors?: { id: string; nodeId: string; label?: string }[] }) {
   const content = await readFile(filePath, 'utf8');
   const rawLines = content.split(/\r?\n/).filter(l => l.trim());
-  const machine = new PathMachine(opts.nodes, opts.doors ?? []);
+  const nodes = opts.nodes ?? [];
+  const machine = nodes.length ? new PathMachine(nodes, opts.doors ?? []) : null;
   const lines: { event: LogEvent; matches: RuleMatch[]; lineNumber: number }[] = [];
   for (let i = 0; i < rawLines.length; i++) {
     const trimmed = rawLines[i].trim();
@@ -131,10 +132,10 @@ export async function auditFile(filePath: string, opts: { rules: Rule[]; nodes: 
     }
     const event = parseLogLine(raw, ts ?? Date.now());
     const matches = matchRules(event, opts.rules);
-    if (matches.length) machine.applyMatches(matches, event.timestamp);
+    if (matches.length) machine?.applyMatches(matches, event.timestamp);
     lines.push({ event, matches, lineNumber: i + 1 });
   }
-  const entries = buildAudit(lines, opts.nodes, opts.doors ?? []);
-  const summary = summarize(entries, lines.length, lines.filter(l => l.matches.length).length, machine.state);
-  return { entries, summary, state: machine.state, lines };
+  const entries = buildAudit(lines, nodes, opts.doors ?? []);
+  const summary = summarize(entries, lines.length, lines.filter(l => l.matches.length).length, machine?.state ?? null);
+  return { entries, summary, state: machine?.state ?? null, lines };
 }

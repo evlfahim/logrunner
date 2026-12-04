@@ -41,6 +41,8 @@ npm run dry-run -- <log.jsonl> --rules rules.json --nodes a,b,c --doors door1:b
 npm run audit -- <log.jsonl> --rules rules.json --nodes a,b,c --doors door1:b --out audit.jsonl
 ```
 
+`--nodes` is optional in both CLIs. Without it, the path machine is skipped and the summary reports `current node: (none)`; door/checkpoint/reroute entries are still produced from rule matches. `--doors` entries reference node ids, so pass `--nodes` too if you want door/reroute state to resolve against the path.
+
 The web UI serves the live stream panel, path/door map, reroute controls, and a timeline scrubber. Feed lines via the input box or `POST /api/feed`; SSE at `/api/stream` pushes new lines to the browser.
 
 ### API: POST /api/feed

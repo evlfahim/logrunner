@@ -32,7 +32,7 @@ async function main() {
       out = args[++i];
     } else usage();
   }
-  if (!nodes || !nodes.length) usage();
+  nodes = nodes ?? [];
 
   const { entries, summary } = await auditFile(file, { rules, nodes, doors });
   if (out) await writeAuditFile(out, entries);
