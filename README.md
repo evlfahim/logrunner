@@ -1,28 +1,33 @@
 # LogRunner
 
-A browser-based runner game/tool where the console log stream is the mechanic: each log line reveals a hidden door, reroutes the path, or triggers a checkpoint — so reading logs becomes the gameplay.
+**A browser-based runner where the console log stream is the mechanic: every log line reveals a hidden door, reroutes the path, or triggers a checkpoint — so reading logs becomes the gameplay.**
 
-## Why it is better than generic runners
+![Desktop](docs/screenshots/desktop.png)
 
-- Generic runners only report pass/fail — LogRunner turns every log line into a game decision.
-- mcp-test-runner / async-link-runner collect logs passively — LogRunner streams them live and lets them change the run.
-- browser-task-runner-mcp batches with review gates — LogRunner adds a game loop where logs unlock doors and reroute the path.
+![Mobile](docs/screenshots/mobile.png)
+
+## Why LogRunner is better
+
+| Tool | Logs | Game loop |
+| --- | --- | --- |
+| Generic runners | pass/fail only | none |
+| mcp-test-runner | collected, passive | none |
+| async-link-runner | outcomes after the fact | none |
+| browser-task-runner-mcp | batched with review gates | review gates, not a game |
+| **LogRunner** | **live, interactive** | **doors, reroutes, checkpoints** |
+
+Every log line is a game decision: a `door` match reveals a hidden door, a `redirect` match reroutes the runner, a `ready` match records a checkpoint.
 
 ## Features
 
 - Live log stream from a headless or real browser tab (console, network, errors) via Playwright
-- Log-to-event mapping: patterns in logs (`door`, `error`, `redirect`, …) trigger doors, reroutes, or checkpoints
+- Log-to-event mapping: patterns (`door`, `error`, `redirect`, …) trigger doors, reroutes, or checkpoints
 - Path rerouting: the runner's route changes based on what the logs reveal
-- Door/checkpoint system: hidden doors appear in the path only when the right log line is seen
+- Door/checkpoint system: hidden doors appear only when the right log line is seen
 - Dry-run mode: replay a recorded JSONL log file without touching the browser
 - Structured JSONL audit log of every door reveal and reroute
 - Replay/timeline view: scrub the run and see which log line opened which door
 - Plugin-ready core: the engine is a pure TypeScript module with no DOM dependency
-
-## Requirements
-
-- Node.js 20+
-- Chromium (Playwright) — only needed for live browser capture
 
 ## Install
 
@@ -31,23 +36,25 @@ npm install
 npx playwright install chromium   # only for live capture
 ```
 
-## Run locally
+Requires Node.js 20+.
+
+## Run
 
 ```bash
-npm test                 # run the unit test suite (vitest)
+npm test                 # unit tests (vitest)
 npm run build            # compile TypeScript to dist/
-npm run ui               # start the web UI (http://localhost:4173, override with PORT=<port>)
+npm run ui               # web UI at http://localhost:4173 (override with PORT=<port>)
 npm run dry-run -- <log.jsonl> --rules rules.json --nodes a,b,c --doors door1:b
 npm run audit -- <log.jsonl> --rules rules.json --nodes a,b,c --doors door1:b --out audit.jsonl
 ```
 
-`--nodes` is optional in both CLIs. Without it, the path machine is skipped and the summary reports `current node: (none)`; door/checkpoint/reroute entries are still produced from rule matches. `--doors` entries reference node ids, so pass `--nodes` too if you want door/reroute state to resolve against the path.
+`--nodes` is optional in both CLIs. Without it, the path machine is skipped and the summary reports `current node: (none)`; door/checkpoint/reroute entries are still produced from rule matches.
 
 The web UI serves the live stream panel, path/door map, reroute controls, and a timeline scrubber. Feed lines via the input box or `POST /api/feed`; SSE at `/api/stream` pushes new lines to the browser.
 
 ### API: POST /api/feed
 
-The endpoint expects a JSON body of the shape `{"raw": "<log line>"}` — the field is literally `raw` (not `line` or `message`). Example:
+Body shape: `{"raw": "<log line>"}` — the field is literally `raw`.
 
 ```bash
 curl -X POST http://localhost:4173/api/feed \
@@ -55,7 +62,7 @@ curl -X POST http://localhost:4173/api/feed \
   -d '{"raw": "door opened"}'
 ```
 
-A missing or empty `raw` field returns `400 {"error":"raw required"}`. Other endpoints: `GET /api/state`, `GET /api/timeline?index=N`, `GET /api/audit/jsonl`, `GET /api/stream` (SSE), `POST /api/reset`.
+A missing or empty `raw` returns `400 {"error":"raw required"}`. Other endpoints: `GET /api/state`, `GET /api/timeline?index=N`, `GET /api/audit/jsonl`, `GET /api/stream` (SSE), `POST /api/reset`.
 
 ### Example rules file (`rules.json`)
 
@@ -91,6 +98,14 @@ PathMachine     ──►  reveals doors / records checkpoints / reroutes the pa
 - `src/dry-run/replay.ts` — replay a recorded JSONL file without a browser
 - `src/audit/audit.ts` — JSONL audit log of reveals and reroutes + summary
 - `src/ui/` — framework-free `Session` wrapper, tiny Node HTTP server, and plain HTML/CSS/JS frontend
+
+## Tests
+
+```bash
+npm test
+```
+
+Vitest suite covering the engine, path machine, rules, timeline, audit, dry-run, browser capture, and a headless-Chromium frontend smoke test.
 
 ## Wrapping the engine as a plugin
 
