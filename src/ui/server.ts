@@ -66,6 +66,10 @@ export function createApp(opts: ServerOptions = {}) {
         req.on('close', () => clients.delete(res));
         return;
       }
+      if (p === '/api/timeline' && req.method === 'GET') {
+        const idx = Number(url.searchParams.get('index') ?? '-1');
+        return sendJson(res, 200, session.timeline(idx));
+      }
       if (p === '/api/audit' && req.method === 'GET') {
         const state = session.state();
         const audit = session.history().flatMap(l =>

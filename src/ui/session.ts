@@ -1,4 +1,5 @@
 import { parseLogLine, matchRules, PathMachine, type LogEvent, type Rule, type RuleMatch, type PathState } from '../engine';
+import { timelineAt, type TimelineSnapshot } from './timeline';
 
 export interface SessionLine {
   event: LogEvent;
@@ -18,14 +19,14 @@ export interface SessionOptions {
  */
 export class Session {
   private machine: PathMachine;
-  private rules: Rule[];
   private lines: SessionLine[] = [];
   private listeners: Array<(line: SessionLine) => void> = [];
 
   constructor(opts: SessionOptions) {
     if (!opts.nodes.length) throw new Error('Session requires at least one node');
-    this.rules = opts.rules;
-    this.machine = new PathMachine(opts.nodes, opts.doors ?? []);
+    this._rules = opts.rules;
+    this._doors = opts.doors ?? [];
+    this.machine = new PathMachine(opts.nodes, this._doors);
   }
 
   feed(raw: string, timestamp: number = Date.now()): SessionLine {
@@ -44,6 +45,14 @@ export class Session {
   }
 
   state(): PathState { return this.machine.state; }
+  get rules(): Rule[] { return this._rules; }
+  get nodes(): string[] { return this.machine.state.nodes; }
+  get doors(): { id: string; nodeId: string; label?: string }[] { return [...this._doors]; }
+  private _rules: Rule[];
+  private _doors: { id: string; nodeId: string; label?: string }[];
+  timeline(index: number): TimelineSnapshot {
+    return timelineAt(this.history(), this._rules, this.nodes, this._doors, index);
+  }
   history(): SessionLine[] { return [...this.lines]; }
   reset(): void {
     this.machine.reset();

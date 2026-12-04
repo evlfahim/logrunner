@@ -1,4 +1,4 @@
-const state = { history: [], path: null, scrubIndex: -1 };
+const state = { history: [], path: null, doors: [], scrubIndex: -1, timeline: null };
 
 const $ = id => document.getElementById(id);
 
@@ -8,7 +8,14 @@ async function refresh() {
   state.history = data.history;
   state.path = data.state;
   state.doors = data.doors || [];
+  await refreshTimeline();
   render();
+}
+
+async function refreshTimeline() {
+  const idx = state.scrubIndex < 0 ? state.history.length - 1 : state.scrubIndex;
+  const res = await fetch(`/api/timeline?index=${idx}`);
+  state.timeline = await res.json();
 }
 
 function render() {
@@ -18,7 +25,7 @@ function render() {
 }
 
 function renderPath() {
-  const p = state.path;
+  const p = state.timeline ? state.timeline.state : state.path;
   if (!p) return;
   const map = $('path-map');
   map.innerHTML = '';
@@ -64,30 +71,39 @@ function renderStream() {
 }
 
 function renderTimeline() {
-  const p = state.path;
-  const scrub = $('scrub');
   const n = state.history.length;
+  const scrub = $('scrub');
   scrub.max = Math.max(0, n - 1);
   if (state.scrubIndex < 0 || state.scrubIndex >= n) state.scrubIndex = n - 1;
   scrub.value = state.scrubIndex;
   const info = $('timeline-info');
-  if (n === 0) { info.textContent = 'No lines yet.'; }
-  else {
-    const l = state.history[state.scrubIndex];
-    info.textContent = `Line #${l.lineNumber}: ${l.event.message}`;
+  const t = state.timeline;
+  if (n === 0 || !t) { info.textContent = 'No lines yet.'; }
+  else if (t.currentLine) {
+    info.textContent = `Line #${t.currentLine.lineNumber}: ${t.currentLine.event.message}`;
+  } else { info.textContent = 'Before any line.'; }
+
+  const doorsEl = $('timeline-doors');
+  doorsEl.innerHTML = '';
+  if (t) for (const d of t.doorsOpened) {
+    const el = document.createElement('div');
+    el.className = 'timeline-door';
+    el.innerHTML = `<div>🔓 ${escapeHtml(d.doorId)}</div><div class="src">opened by line #${d.lineNumber}: ${escapeHtml(d.message)}</div>`;
+    doorsEl.appendChild(el);
   }
+
   const r = $('reroutes');
   r.innerHTML = '';
-  if (p) for (const d of p.reroutes) {
+  if (t) for (const d of t.reroutes) {
     const el = document.createElement('div');
     el.className = 'reroute';
-    el.textContent = `${d.fromNode} → ${d.toNode} (${d.reason})`;
+    el.textContent = `${d.fromNode} → ${d.toNode} (line #${d.lineNumber}: ${d.reason})`;
     r.appendChild(el);
   }
 }
 
 function escapeHtml(s) {
-  return s.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 }
 
 $('feed-form').addEventListener('submit', async e => {
@@ -96,6 +112,7 @@ $('feed-form').addEventListener('submit', async e => {
   if (!raw) return;
   $('feed-input').value = '';
   await fetch('/api/feed', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ raw }) });
+  state.scrubIndex = -1;
   await refresh();
 });
 
@@ -105,17 +122,13 @@ $('reset').addEventListener('click', async () => {
   await refresh();
 });
 
-$('scrub').addEventListener('input', e => {
+$('scrub').addEventListener('input', async e => {
   state.scrubIndex = Number(e.target.value);
-  renderTimeline();
+  await refreshTimeline();
+  render();
 });
 
-// SSE live stream
 const es = new EventSource('/api/stream');
-es.onmessage = () => refresh();
+es.onmessage = () => { state.scrubIndex = -1; refresh(); };
 
-// load doors from state (server doesn't expose doors; derive from rules)
-fetch('/api/state').then(r => r.json()).then(d => {
-  // doors come from server default; we render from path state only
-  state.history = d.history; state.path = d.state; state.doors = d.doors || []; render();
-});
+refresh();
