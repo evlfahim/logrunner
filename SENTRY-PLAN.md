@@ -34,5 +34,5 @@ Core engine (log parser, door/reroute rules, path state machine) is a framework-
 - [x] 5. Build the dry-run mode: replay a recorded JSONL log file through the engine without a browser
 - [x] 6. Build the web UI: live log stream panel, path/door map, and reroute controls
 - [x] 7. Add the timeline/replay view: scrub the run and see which log line opened which door
-- [ ] 8. Add the JSONL audit log of reveals and reroutes, plus a summary report command
+- [x] 8. Add the JSONL audit log of reveals and reroutes, plus a summary report command
 - [ ] 9. Write the README with how to run it locally and how to wrap the engine as a plugin (extension/MCP)

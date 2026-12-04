@@ -3,6 +3,7 @@ import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 import { Session, type SessionLine } from './session';
+import { buildAudit, entriesToJSONL } from '../audit/audit';
 import type { Rule } from '../engine';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -69,6 +70,11 @@ export function createApp(opts: ServerOptions = {}) {
       if (p === '/api/timeline' && req.method === 'GET') {
         const idx = Number(url.searchParams.get('index') ?? '-1');
         return sendJson(res, 200, session.timeline(idx));
+      }
+      if (p === '/api/audit/jsonl' && req.method === 'GET') {
+        const entries = buildAudit(session.history(), session.nodes, session.doors);
+        res.writeHead(200, { 'Content-Type': 'application/jsonl; charset=utf-8' });
+        return res.end(entriesToJSONL(entries));
       }
       if (p === '/api/audit' && req.method === 'GET') {
         const state = session.state();

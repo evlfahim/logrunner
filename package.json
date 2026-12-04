@@ -9,7 +9,8 @@
     "test:watch": "vitest",
     "dev": "vite",
     "dry-run": "tsx src/cli/dry-run.ts",
-    "ui": "tsx src/ui/server.ts"
+    "ui": "tsx src/ui/server.ts",
+    "audit": "tsx src/cli/audit.ts"
   },
   "keywords": [],
   "author": "",
