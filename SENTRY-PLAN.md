@@ -30,7 +30,7 @@ Core engine (log parser, door/reroute rules, path state machine) is a framework-
 - [x] 1. Scaffold the project: npm init, tsconfig, vitest, and a src/engine + src/ui layout
 - [x] 2. Write the core engine: LogEvent parser and Door/Reroute rule matcher with unit tests
 - [x] 3. Implement the path state machine: current path, doors revealed, reroute decisions, with tests
-- [ ] 4. Add the browser capture layer: Playwright hook that streams console/network logs into the engine
+- [x] 4. Add the browser capture layer: Playwright hook that streams console/network logs into the engine
 - [ ] 5. Build the dry-run mode: replay a recorded JSONL log file through the engine without a browser
 - [ ] 6. Build the web UI: live log stream panel, path/door map, and reroute controls
 - [ ] 7. Add the timeline/replay view: scrub the run and see which log line opened which door
