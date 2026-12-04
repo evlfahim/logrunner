@@ -146,5 +146,13 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.a
   const port = Number(process.env.PORT ?? 4173);
   startServer({ port }).then(({ port }) => {
     console.log(`LogRunner UI on http://127.0.0.1:${port}`);
+  }).catch(err => {
+    const e = err as NodeJS.ErrnoException;
+    if (e && e.code === 'EADDRINUSE') {
+      console.error(`Error: port ${port} is already in use. Set PORT to a different port (e.g. PORT=5000 npm run ui).`);
+    } else {
+      console.error(`Error: ${e?.message ?? err}`);
+    }
+    process.exit(1);
   });
 }

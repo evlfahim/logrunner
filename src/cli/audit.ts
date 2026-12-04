@@ -2,6 +2,7 @@
 import { readFile } from 'node:fs/promises';
 import { auditFile, writeAuditFile, formatAuditSummary } from '../audit/audit';
 import type { Rule } from '../engine';
+import { exitWith } from './errors';
 
 function usage(): never {
   console.error('Usage: audit <logfile.jsonl> [--rules rules.json] [--nodes a,b,c] [--doors id:node,...] [--out audit.jsonl]');
@@ -39,4 +40,4 @@ async function main() {
   if (out) console.log(`\naudit written to ${out}`);
 }
 
-main().catch(err => { console.error(err); process.exit(1); });
+main().catch(exitWith);

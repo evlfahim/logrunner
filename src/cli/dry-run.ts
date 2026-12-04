@@ -2,6 +2,7 @@
 import { readFile } from 'node:fs/promises';
 import { replayFile, formatSummary, type ReplayOptions } from '../dry-run/replay';
 import type { Rule } from '../engine';
+import { exitWith } from './errors';
 
 function usage(): never {
   console.error('Usage: dry-run <logfile.jsonl> [--rules rules.json] [--nodes a,b,c] [--doors id:node,...]');
@@ -35,4 +36,4 @@ async function main() {
   console.log(formatSummary(result));
 }
 
-main().catch(err => { console.error(err); process.exit(1); });
+main().catch(exitWith);
