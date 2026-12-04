@@ -36,12 +36,24 @@ npx playwright install chromium   # only for live capture
 ```bash
 npm test                 # run the unit test suite (vitest)
 npm run build            # compile TypeScript to dist/
-npm run ui               # start the web UI (http://localhost:3000)
+npm run ui               # start the web UI (http://localhost:4173, override with PORT=<port>)
 npm run dry-run -- <log.jsonl> --rules rules.json --nodes a,b,c --doors door1:b
 npm run audit -- <log.jsonl> --rules rules.json --nodes a,b,c --doors door1:b --out audit.jsonl
 ```
 
 The web UI serves the live stream panel, path/door map, reroute controls, and a timeline scrubber. Feed lines via the input box or `POST /api/feed`; SSE at `/api/stream` pushes new lines to the browser.
+
+### API: POST /api/feed
+
+The endpoint expects a JSON body of the shape `{"raw": "<log line>"}` — the field is literally `raw` (not `line` or `message`). Example:
+
+```bash
+curl -X POST http://localhost:4173/api/feed \
+  -H 'Content-Type: application/json' \
+  -d '{"raw": "door opened"}'
+```
+
+A missing or empty `raw` field returns `400 {"error":"raw required"}`. Other endpoints: `GET /api/state`, `GET /api/timeline?index=N`, `GET /api/audit/jsonl`, `GET /api/stream` (SSE), `POST /api/reset`.
 
 ### Example rules file (`rules.json`)
 
