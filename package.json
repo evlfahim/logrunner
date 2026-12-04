@@ -1,0 +1,22 @@
+{
+  "name": "logrunner",
+  "version": "1.0.0",
+  "description": "Browser runner where console logs reveal doors and reroute the path",
+  "main": "dist/engine/index.js",
+  "scripts": {
+    "build": "tsc",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "dev": "vite"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "MIT",
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
+  },
+  "type": "module",
+  "types": "dist/engine/index.d.ts"
+}

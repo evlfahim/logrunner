@@ -27,7 +27,7 @@ TypeScript + Node (core engine), plain web UI (no framework) served by a tiny lo
 Core engine (log parser, door/reroute rules, path state machine) is a framework-free TypeScript module with a clean API (feed(logLine) -> events); wrap it as a browser extension or MCP server by exposing the same feed/replay interface — the UI is a thin shell over the engine
 
 ## Steps
-- [ ] 1. Scaffold the project: npm init, tsconfig, vitest, and a src/engine + src/ui layout
+- [x] 1. Scaffold the project: npm init, tsconfig, vitest, and a src/engine + src/ui layout
 - [ ] 2. Write the core engine: LogEvent parser and Door/Reroute rule matcher with unit tests
 - [ ] 3. Implement the path state machine: current path, doors revealed, reroute decisions, with tests
 - [ ] 4. Add the browser capture layer: Playwright hook that streams console/network logs into the engine
