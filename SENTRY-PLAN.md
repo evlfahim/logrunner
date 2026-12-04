@@ -36,3 +36,7 @@ Core engine (log parser, door/reroute rules, path state machine) is a framework-
 - [x] 7. Add the timeline/replay view: scrub the run and see which log line opened which door
 - [x] 8. Add the JSONL audit log of reveals and reroutes, plus a summary report command
 - [x] 9. Write the README with how to run it locally and how to wrap the engine as a plugin (extension/MCP)
+- [ ] 10. Fix README port (4173) and document /api/feed body shape ({"raw": "..."}) in README and frontend docs
+- [ ] 11. Add friendly error handling for missing log/rules files and EADDRINUSE in server and CLIs
+- [ ] 12. Make --nodes handling consistent between dry-run and audit CLIs (or document the difference)
+- [ ] 13. Exercise the frontend JS (SSE rendering, timeline scrubber) in a smoke test
