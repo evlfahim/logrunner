@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LogRunner</title>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header>
+  <h1>LogRunner</h1>
+  <div class="controls">
+    <button id="reset">Reset</button>
+  </div>
+</header>
+<main>
+  <section class="panel" id="path-panel">
+    <h2>Path</h2>
+    <div id="path-map"></div>
+    <div id="doors"></div>
+  </section>
+  <section class="panel" id="stream-panel">
+    <h2>Live log stream</h2>
+    <div id="stream"></div>
+    <form id="feed-form">
+      <input id="feed-input" placeholder="type a log line, e.g. 'door opened'" autocomplete="off">
+      <button type="submit">Send</button>
+    </form>
+  </section>
+  <section class="panel" id="timeline-panel">
+    <h2>Timeline</h2>
+    <input type="range" id="scrub" min="0" max="0" value="0">
+    <div id="timeline-info"></div>
+    <div id="reroutes"></div>
+  </section>
+</main>
+<script src="/app.js"></script>
+</body>
+</html>

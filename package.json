@@ -8,7 +8,8 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "dev": "vite",
-    "dry-run": "tsx src/cli/dry-run.ts"
+    "dry-run": "tsx src/cli/dry-run.ts",
+    "ui": "tsx src/ui/server.ts"
   },
   "keywords": [],
   "author": "",
